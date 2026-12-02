@@ -1,19 +1,21 @@
+/** Registra o service worker (só em produção) e avisa a UI quando há uma nova versão. */
 export function register() {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').then(registration => {
-        console.log('SW registrado: ', registration);
-      }).catch(registrationError => {
-        console.log('Falha ao registrar SW: ', registrationError);
-      });
-    });
-  }
-}
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
 
-export function unregister() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.ready.then(registration => {
-      registration.unregister();
-    });
-  }
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        worker?.addEventListener('statechange', () => {
+          // "installed" com um controller ativo = há versão antiga rodando → nova disponível
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            window.dispatchEvent(new Event('sw-update-ready'));
+          }
+        });
+      });
+    } catch (error) {
+      console.warn('Falha ao registrar o service worker:', error);
+    }
+  });
 }

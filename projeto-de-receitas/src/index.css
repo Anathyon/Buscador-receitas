@@ -1,103 +1,280 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
 
-/* Hero Section com Gradiente Premium e Hero Image simulada */
-.hero-section {
-  min-height: 50vh;
-  background: linear-gradient(135deg, #f97316 0%, #dc2626 100%), url('/svg/Wave.svg') no-repeat bottom;
-  background-size: cover;
-  padding: 8rem 0;
-  position: relative;
-  overflow: hidden;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────── Design tokens ───────── */
+:root {
+  --page: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f5f5f4;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --line: #e7e5e4;
+  --brand: #c2410c;
+  --brand-strong: #9a3412;
+  --brand-soft: #ffedd5;
+  --brand-on-soft: #9a3412;
+  --success: #16a34a;
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 16px rgb(28 25 23 / 0.06);
+  --shadow-pop: 0 12px 40px rgb(28 25 23 / 0.18);
+  color-scheme: light;
 }
 
-.hero-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
-  pointer-events: none;
+.dark {
+  --page: #0c0a09;
+  --surface: #1c1917;
+  --surface-2: #292524;
+  --ink: #fafaf9;
+  --ink-muted: #a8a29e;
+  --line: #3a3532;
+  --brand: #fb7a3c;
+  --brand-strong: #fdba74;
+  --brand-soft: rgb(234 88 12 / 0.18);
+  --brand-on-soft: #fdba74;
+  --success: #4ade80;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
-/* Estilização da Barra de Busca */
-.search-container-v2 {
-  perspective: 1000px;
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-on-soft: var(--brand-on-soft);
+  --color-success: var(--success);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
 }
 
-.search-bar-wrapper {
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.95);
-  transform: translateY(0);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+/* ───────── Base ───────── */
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.search-bar-wrapper:focus-within {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-
-/* Estilos Globais para Layout */
 body {
-  @apply bg-gray-50 text-gray-900;
-  font-family: 'Inter', sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Transições Suaves */
-.fade-enter {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.fade-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 300ms, transform 300ms;
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
 }
 
-/* Animações para Notificação PWA */
-@keyframes slide-up {
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ───────── Componentes utilitários ───────── */
+@layer components {
+  .hero-bg {
+    background:
+      radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.18), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgb(0 0 0 / 0.18), transparent 50%),
+      linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+  }
+
+  .dark .hero-bg {
+    background:
+      radial-gradient(circle at 15% 20%, rgb(251 146 60 / 0.25), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgb(220 38 38 / 0.25), transparent 50%),
+      linear-gradient(135deg, #431407 0%, #1c1917 100%);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    border-radius: 0.875rem;
+    padding: 0.7rem 1.1rem;
+    transition:
+      transform 0.15s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      opacity 0.2s;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: #fff;
+  }
+  .dark .btn-primary {
+    color: #1c0a02;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-strong);
+    box-shadow: 0 6px 18px rgb(234 88 12 / 0.35);
+  }
+  .dark .btn-primary:hover:not(:disabled) {
+    color: #1c0a02;
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--brand-soft);
+    color: var(--brand-on-soft);
+    border-color: transparent;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+  .chip[aria-pressed='true'],
+  .chip-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .dark .chip[aria-pressed='true'],
+  .dark .chip-active {
+    color: #1c0a02;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+    border-radius: 0.5rem;
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .prose-steps li::marker {
+    color: var(--brand);
+    font-weight: 700;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s ease both;
+}
+@keyframes fade-up {
   from {
-    transform: translateY(100%);
     opacity: 0;
+    transform: translateY(16px);
   }
   to {
-    transform: translateY(0);
     opacity: 1;
+    transform: none;
   }
 }
 
-@keyframes bounce-in {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
+.print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-.animate-slide-up {
-  animation: slide-up 0.4s ease-out;
-}
-
-.animate-bounce-in {
-  animation: bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-/* Melhorias para Mobile */
-@media (max-width: 640px) {
-  .hero-section {
-    padding: 6rem 0;
-    min-height: auto;
+/* ───────── Impressão (receita em PDF via "Salvar como PDF") ───────── */
+@media print {
+  .no-print {
+    display: none !important;
   }
-  
-  .mobile-search-input {
-    padding-left: 1rem !important;
-    font-size: 1rem !important;
+  .print-only {
+    display: block;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border-color: #ddd !important;
+    background: #fff !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  img {
+    break-inside: avoid;
+  }
+  li {
+    break-inside: avoid;
+  }
+  :root,
+  .dark {
+    --surface: #fff;
+    --surface-2: #f5f5f4;
+    --ink: #000;
+    --ink-muted: #444;
+    --line: #ddd;
+    --page: #fff;
   }
 }

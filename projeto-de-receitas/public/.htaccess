@@ -46,6 +46,8 @@
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 1 month"
+  ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType image/x-icon "access plus 1 year"
   ExpiresByType image/gif "access plus 1 month"
   ExpiresByType image/png "access plus 1 month"
@@ -53,4 +55,11 @@
   ExpiresByType image/jpeg "access plus 1 month"
   ExpiresByType text/css "access plus 1 month"
   ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+
+# 5. Service worker e manifest nunca podem ficar em cache longo (senão o app não atualiza)
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|manifest\.json|index\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>

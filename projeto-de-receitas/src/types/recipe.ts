@@ -1,23 +1,35 @@
 /**
- * Representa uma receita da API TheMealDB.
- * A interface usa um index signature para lidar com os campos dinâmicos de ingredientes e medidas.
+ * Receita completa, como retornada por `lookup.php`, `search.php` e `random.php`
+ * do TheMealDB (os campos `strIngredientN`/`strMeasureN` ficam em `raw`).
  */
 export interface Recipe {
-  idMeal: string;
-  strMeal: string;
-  strDrinkAlternative: string | null;
-  strCategory: string;
-  strArea: string;
-  strInstructions: string;
-  strMealThumb: string;
-  strTags: string | null;
-  strYoutube: string;
-  [key: string]: string | null;
+  id: string;
+  name: string;
+  category: string;
+  area: string;
+  instructions: string;
+  thumbnail: string;
+  tags: string[];
+  youtube: string | null;
+  source: string | null;
+  ingredients: Ingredient[];
 }
 
-/**
- * Representa uma categoria de receita.
- */
+/** Versão enxuta (retornada por `filter.php`), suficiente para renderizar um card. */
+export interface RecipeSummary {
+  id: string;
+  name: string;
+  thumbnail: string;
+  category?: string;
+  area?: string;
+  tags?: string[];
+}
+
+export interface Ingredient {
+  name: string;
+  measure: string;
+}
+
 export interface Category {
   idCategory: string;
   strCategory: string;
@@ -25,21 +37,19 @@ export interface Category {
   strCategoryDescription: string;
 }
 
-/**
- * Representa a resposta da API para buscas de receitas.
- */
-export interface RecipeResponse {
-  meals: Recipe[] | null;
+/** Filtros combináveis da busca. */
+export interface RecipeFilters {
+  query: string;
+  category: string;
+  area: string;
+  ingredient: string;
 }
 
-/**
- * Representa a resposta da API para categorias.
- */
-export interface CategoryResponse {
-  categories: Category[];
-}
+export const EMPTY_FILTERS: RecipeFilters = { query: '', category: '', area: '', ingredient: '' };
 
-/**
- * Tipos de busca suportados pela API.
- */
-export type SearchType = 'search' | 'category' | 'ingredient' | 'random';
+/** Formato bruto devolvido pela API (campos dinâmicos de ingredientes). */
+export type RawMeal = Record<string, string | null> & {
+  idMeal: string;
+  strMeal: string;
+  strMealThumb: string;
+};

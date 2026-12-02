@@ -1,41 +1,54 @@
-import './index.css'
-import React from 'react'
-import { Routes, Route } from 'react-router-dom'
-import { IntlProvider } from 'react-intl'
-import Header from './components/Header'
-import HomePage from './components/HomePage'
-import FavoritesPage from './components/FavoritesPage'
-import PWAInstallNotification from './components/PWAInstallNotification'
-import { useLanguageStore } from './store/useLanguageStore'
+import { lazy, Suspense } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { LazyMotion } from 'framer-motion';
+import { IntlProvider } from 'react-intl';
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from './components/layout/Layout';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { RecipeGridSkeleton } from './components/recipe/RecipeGrid';
+import { messages } from './lib/i18n';
+import { queryClient } from './lib/queryClient';
+import { useLanguageStore } from './store/useLanguageStore';
 
-import ptMessages from './lang/pt.json'
-import enMessages from './lang/en.json'
-import esMessages from './lang/es.json'
+// Rotas carregadas sob demanda (code splitting)
+const HomePage = lazy(() => import('./pages/HomePage'));
+const RecipePage = lazy(() => import('./pages/RecipePage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
+const ShoppingListPage = lazy(() => import('./pages/ShoppingListPage'));
+const PlannerPage = lazy(() => import('./pages/PlannerPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-const messages = {
-  pt: ptMessages,
-  en: enMessages,
-  es: esMessages,
-};
+const PageFallback = () => (
+  <div className="mx-auto max-w-7xl px-4 py-10">
+    <RecipeGridSkeleton count={4} />
+  </div>
+);
 
-const App: React.FC = () => {
-  const { locale } = useLanguageStore();
+const App = () => {
+  const locale = useLanguageStore((s) => s.locale);
 
   return (
-    <IntlProvider locale={locale} messages={messages[locale]}>
-      <div className="flex flex-col min-h-screen bg-gray-50">
-        <Header />
-        <main className="grow pt-20">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
-          </Routes>
-        </main>
-        <PWAInstallNotification />
-      </div>
-    </IntlProvider>
-  )
-}
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <IntlProvider locale={locale} messages={messages[locale]} defaultLocale="pt" onError={() => {}}>
+          <LazyMotion features={() => import('./lib/motionFeatures').then((mod) => mod.default)}>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="recipe/:id" element={<RecipePage />} />
+                  <Route path="favorites" element={<FavoritesPage />} />
+                  <Route path="shopping-list" element={<ShoppingListPage />} />
+                  <Route path="planner" element={<PlannerPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </LazyMotion>
+        </IntlProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  );
+};
 
-export default App
-
+export default App;

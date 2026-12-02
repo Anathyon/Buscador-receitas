@@ -1,18 +1,44 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/icon/recipe-app.svg" type="image/svg+xml" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>RecipeApp — Descubra o que cozinhar hoje</title>
+    <meta
+      name="description"
+      content="Busque milhares de receitas do mundo todo, filtre por categoria, culinária e ingrediente, monte sua lista de compras e cozinhe passo a passo."
+    />
     <meta name="theme-color" content="#ea580c" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RecipeApp</title>
+    <link rel="icon" href="/icon/recipe-app.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://www.themealdb.com" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RecipeApp — Descubra o que cozinhar hoje" />
+    <meta
+      property="og:description"
+      content="Receitas do mundo todo com filtros, lista de compras, modo cozinha, dark mode e suporte offline."
+    />
+    <meta property="og:image" content="/assets/Descktop-app.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Aplica o tema antes da primeira pintura para evitar "flash" claro no dark mode -->
+    <script>
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem('recipe-theme-storage') || '{}');
+          var theme = (stored.state && stored.state.theme) || 'system';
+          var dark =
+            theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
-    <main id="root"></main>
+    <div id="root"></div>
+    <noscript>Este aplicativo precisa de JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
